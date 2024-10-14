@@ -1,0 +1,33 @@
+pipeline {
+    agent any
+    stages {
+        stage('Clone Repository') {
+            steps {
+                git branch: 'main' ,
+                url: 'https://github.com/sunilkrishna49/estore-admin-dashboard.git'
+                 
+            }
+        }
+        stage('Build') {
+            steps {
+                dir('eStoreBackend'){
+                bat 'mvn clean install'
+                }
+            }
+        }
+        stage('Dockerize') {
+            steps {
+                dir('eStoreBackend'){
+                bat 'docker build -t estore-backend .'
+                }
+            }
+        }
+        stage('Deploy') {
+            steps {
+                
+                bat 'docker run -d -p 9094:9094 estore-backend'
+                
+            }
+        }
+    }
+}
